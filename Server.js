@@ -673,12 +673,10 @@ app.get('/api/statistiques', async (req, res) => {
             totalClasses: classes[0].total
         });
 
-    } catch (erreur) {
-        console.error('Erreur statistiques :', erreur);
-        res.status(500).json({
-            message: 'Impossible de récupérer les statistiques.'
-        });
-    }
+    } catch (error) {
+    console.error('Impossible de se connecter à MySQL :', error);
+    process.exit(1);
+}
 });
 
 
