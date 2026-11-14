@@ -13,7 +13,9 @@ const cookieParser = require('cookie-parser');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
+console.log('Toutes les variables MYSQL :',
+    Object.keys(process.env).filter(k => k.startsWith('MYSQL'))
+);
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
