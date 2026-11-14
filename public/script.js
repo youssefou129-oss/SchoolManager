@@ -372,11 +372,7 @@ document.getElementById('formEnseignant').addEventListener(
     }
 );
 
-// Vérifier la connexion au serveur
-fetch('/api/test')
-    .then(response => response.json())
-    .then(data => console.log(data.message))
-    .catch(error => console.error('Erreur :', error.message));
+
 
 /* Recherche des élèves */
 const champRecherche = document.getElementById('rechercheEleve');
@@ -442,8 +438,8 @@ async function chargerClasses() {
 
                 document.getElementById('nomClasse').value = classe.nom;
                 document.getElementById('niveauClasse').value = classe.niveau;
-                document.getElementById('anneeScolaire').value =
-                    classe.annee_scolaire;
+                document.getElementById('anneeScolaireClasse').value =
+    classe.annee_scolaire;
 
                 document.querySelector(
                     '#formClasse button[type="submit"]'
@@ -528,8 +524,8 @@ document.getElementById('formClasse').addEventListener(
         const classe = {
             nom: document.getElementById('nomClasse').value.trim(),
             niveau: document.getElementById('niveauClasse').value.trim(),
-            annee_scolaire:
-                document.getElementById('anneeScolaire').value.trim()
+            anneeScolaire:
+    document.getElementById('anneeScolaireClasse').value.trim()
         };
 
         const modeModification = classeEnModification !== null;
@@ -624,66 +620,8 @@ async function chargerClassesDansFormulaireEnseignant() {
         console.error('Erreur de chargement des classes des enseignants :', error);
     }
 }
-/* Charger les classes au démarrage de la page */
-document.addEventListener('DOMContentLoaded', () => {
-    chargerClassesDansFormulaireEleve();
-    chargerClassesDansFormulaireEnseignant();
-});
 
-/* ===== GESTION DE L'AJOUT DES CLASSES ===== */
 
-const formulaireClasse = document.getElementById('formClasse');
-
-if (formulaireClasse) {
-    formulaireClasse.addEventListener('submit', async function (event) {
-        event.preventDefault();
-
-        const nom = document.getElementById('nomClasse').value.trim();
-        const niveau = document.getElementById('niveauClasse').value;
-        const anneeScolaire = document
-            .getElementById('anneeScolaireClasse')
-            .value.trim();
-
-        const message = document.getElementById('messageClasse');
-
-        try {
-            const reponse = await fetch('/api/classes', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    nom,
-                    niveau,
-                    anneeScolaire
-                })
-            });
-
-            const resultat = await reponse.json();
-
-            if (!reponse.ok) {
-                throw new Error(
-                    resultat.message || "Impossible d'ajouter la classe."
-                );
-            }
-
-            message.textContent = 'Classe ajoutée avec succès !';
-            message.style.color = 'green';
-
-            formulaireClasse.reset();
-
-            // Actualiser la liste des classes
-            if (typeof chargerClasses === 'function') {
-                await chargerClasses();
-            }
-
-        } catch (erreur) {
-            console.error('Erreur ajout classe :', erreur);
-            message.textContent = erreur.message;
-            message.style.color = 'red';
-        }
-    });
-}
 /* ===== STATISTIQUES DU TABLEAU DE BORD ===== */
 
 async function chargerStatistiques() {
@@ -710,4 +648,94 @@ async function chargerStatistiques() {
     }
 }
 
-chargerStatistiques();
+
+/* =========================================
+   CONNEXION ADMINISTRATEUR
+   ========================================= */
+
+// Afficher l'application après connexion
+async function afficherApplication() {
+    document.getElementById('connexion').hidden = true;
+    document.getElementById('application').hidden = false;
+    document.getElementById('btnDeconnexion').hidden = false;
+
+    // Charger les données après connexion
+    await chargerStatistiques();
+    await chargerClassesDansFormulaireEleve();
+    await chargerClassesDansFormulaireEnseignant();
+}
+
+// Vérifier si une session existe déjà
+async function verifierSession() {
+    try {
+        const response = await fetch('/api/session');
+
+        if (response.ok) {
+            await afficherApplication();
+        } else {
+            document.getElementById('connexion').hidden = false;
+            document.getElementById('application').hidden = true;
+            document.getElementById('btnDeconnexion').hidden = true;
+        }
+    } catch (error) {
+        console.error('Erreur de vérification de session :', error);
+    }
+}
+
+// Connexion administrateur
+document.getElementById('formConnexion').addEventListener(
+    'submit',
+    async function(event) {
+        event.preventDefault();
+
+        const username = document.getElementById('identifiantAdmin').value;
+        const password = document.getElementById('motDePasseAdmin').value;
+        const message = document.getElementById('messageConnexion');
+
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Erreur de connexion.');
+            }
+
+            document.getElementById('formConnexion').reset();
+            message.textContent = '';
+
+            await afficherApplication();
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+);
+
+// Déconnexion administrateur
+document.getElementById('btnDeconnexion').addEventListener(
+    'click',
+    async function() {
+        try {
+            await fetch('/api/logout', {
+                method: 'POST'
+            });
+
+            document.getElementById('application').hidden = true;
+            document.getElementById('connexion').hidden = false;
+            document.getElementById('btnDeconnexion').hidden = true;
+
+        } catch (error) {
+            console.error('Erreur de déconnexion :', error);
+        }
+    }
+);
+
+// Vérifier la session au chargement de la page
+verifierSession();

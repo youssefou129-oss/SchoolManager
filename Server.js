@@ -1,23 +1,121 @@
+require('dotenv').config();
+
+console.log('ADMIN_USERNAME chargé :', !!process.env.ADMIN_USERNAME);
+console.log('ADMIN_PASSWORD_HASH chargé :', !!process.env.ADMIN_PASSWORD_HASH);
+console.log('JWT_SECRET chargé :', !!process.env.JWT_SECRET);
 
 const express = require('express');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const cookieParser = require('cookie-parser');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
+app.use(cookieParser());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 // Connexion à MySQL
 const db = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
-    password: '',
-    database: 'gestion_scolaire',
+    host: process.env.MYSQLHOST || 'localhost',
+    port: Number(process.env.MYSQLPORT || 3306),
+    user: process.env.MYSQLUSER || 'root',
+    password: process.env.MYSQLPASSWORD || '',
+    database: process.env.MYSQLDATABASE || 'gestion_scolaire',
     waitForConnections: true,
     connectionLimit: 10
 });
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+
+// ===== CONNEXION ADMINISTRATEUR =====
+
+// Connexion
+app.post('/api/login', async (req, res) => {
+    try {
+        const { username, password } = req.body;
+
+        if (
+            username !== process.env.ADMIN_USERNAME ||
+            typeof password !== 'string' ||
+            !await bcrypt.compare(
+                password,
+                process.env.ADMIN_PASSWORD_HASH
+            )
+        ) {
+            return res.status(401).json({
+                message: 'Identifiant ou mot de passe incorrect.'
+            });
+        }
+
+        const token = jwt.sign(
+            { username },
+            process.env.JWT_SECRET,
+            { expiresIn: '8h' }
+        );
+
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 8 * 60 * 60 * 1000
+        });
+
+        res.json({ message: 'Connexion réussie.' });
+
+    } catch (error) {
+        console.error('Erreur de connexion :', error);
+        res.status(500).json({
+            message: 'Erreur lors de la connexion.'
+        });
+    }
+});
+
+// Déconnexion
+app.post('/api/logout', (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict'
+    });
+
+    res.json({ message: 'Déconnexion réussie.' });
+});
+
+// Vérifier la connexion
+function verifierConnexion(req, res, next) {
+    const token = req.cookies.token;
+
+    if (!token) {
+        return res.status(401).json({
+            message: 'Veuillez vous connecter.'
+        });
+    }
+
+    try {
+        req.admin = jwt.verify(token, process.env.JWT_SECRET);
+        next();
+    } catch (error) {
+        return res.status(401).json({
+            message: 'Session expirée. Veuillez vous reconnecter.'
+        });
+    }
+}
+
+// Vérifier la session actuelle
+app.get('/api/session', verifierConnexion, (req, res) => {
+    res.json({
+        authenticated: true,
+        username: req.admin.username
+    });
+});
+
+// Protéger les routes API suivantes
+app.use('/api', verifierConnexion);
 
 // Vérifier la connexion à MySQL
 app.get('/api/test', async (req, res) => {
@@ -162,12 +260,10 @@ async function demarrerServeur() {
     try {
         await db.query('SELECT 1');
 
-        app.listen(PORT, () => {
-            console.log(
-                `SchoolManager disponible sur http://localhost:${PORT}`
-            );
-            console.log('Connexion MySQL réussie.');
-        });
+        app.listen(PORT, '0.0.0.0', () => {
+    console.log(`SchoolManager disponible sur le port ${PORT}`);
+    console.log('Connexion MySQL réussie.');
+});
     } catch (error) {
         console.error('Impossible de se connecter à MySQL :', error.message);
         process.exit(1);

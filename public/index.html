@@ -15,10 +15,33 @@
     </header>
 
     <main>
-        <!-- PAGE D'ACCUEIL -->
-        <section id="accueil">
-            <h2>Bienvenue dans votre espace de gestion</h2>
-            <p>Gérez facilement votre établissement scolaire.</p>
+
+    <!-- PAGE DE CONNEXION -->
+    <section id="connexion">
+        <h2>Connexion administrateur</h2>
+
+        <form id="formConnexion">
+            <label for="identifiantAdmin">Identifiant :</label>
+            <input type="text" id="identifiantAdmin"
+                   required autocomplete="username">
+
+            <label for="motDePasseAdmin">Mot de passe :</label>
+            <input type="password" id="motDePasseAdmin"
+                   required autocomplete="current-password">
+
+            <button type="submit">Se connecter</button>
+
+            <p id="messageConnexion" role="alert"></p>
+        </form>
+    </section>
+
+    <!-- APPLICATION APRÈS CONNEXION -->
+    <div id="application" hidden>
+
+    <!-- PAGE D'ACCUEIL -->
+    <section id="accueil">
+        <h2>Bienvenue dans votre espace de gestion</h2>
+        <p>Gérez facilement votre établissement scolaire.</p>
 <!-- TABLEAU DE BORD STATISTIQUE -->
 <div class="statistiques-dashboard">
 
