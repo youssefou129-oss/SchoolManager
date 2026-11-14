@@ -30,7 +30,11 @@ const db = mysql.createPool({
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
-
+console.log('MYSQLHOST présent :', !!process.env.MYSQLHOST);
+console.log('MYSQLPORT présent :', !!process.env.MYSQLPORT);
+console.log('MYSQLUSER présent :', !!process.env.MYSQLUSER);
+console.log('MYSQLPASSWORD présent :', !!process.env.MYSQLPASSWORD);
+console.log('MYSQLDATABASE présent :', !!process.env.MYSQLDATABASE);
 
 // ===== CONNEXION ADMINISTRATEUR =====
 
