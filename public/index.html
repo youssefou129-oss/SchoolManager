@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SchoolManager - Gestion scolaire</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>SchoolManager</h1>
+        <p>Application de gestion scolaire</p>
+    </header>
+
+    <main>
+        <!-- PAGE D'ACCUEIL -->
+        <section id="accueil">
+            <h2>Bienvenue dans votre espace de gestion</h2>
+            <p>Gérez facilement votre établissement scolaire.</p>
+<!-- TABLEAU DE BORD STATISTIQUE -->
+<div class="statistiques-dashboard">
+
+    <div class="carte-statistique">
+        <div class="icone-statistique">👨‍🎓</div>
+        <div>
+            <p>Total des élèves</p>
+            <h3 id="statTotalEleves">0</h3>
+        </div>
+    </div>
+
+    <div class="carte-statistique">
+        <div class="icone-statistique">👩‍🏫</div>
+        <div>
+            <p>Total des enseignants</p>
+            <h3 id="statTotalEnseignants">0</h3>
+        </div>
+    </div>
+
+    <div class="carte-statistique">
+        <div class="icone-statistique">🏫</div>
+        <div>
+            <p>Total des classes</p>
+            <h3 id="statTotalClasses">0</h3>
+        </div>
+    </div>
+
+</div>
+<!-- FIN DU TABLEAU DE BORD STATISTIQUE -->
+            <section class="cartes">
+                <!-- Carte des élèves -->
+                <article class="carte">
+                    <h3>Élèves</h3>
+                    <p>Gérer les dossiers des élèves.</p>
+                    <button type="button" onclick="ouvrirSection('eleves')">
+                        Gérer les élèves
+                    </button>
+                </article>
+
+                <!-- Carte des enseignants -->
+                <article class="carte">
+                    <h3>Enseignants</h3>
+                    <p>Gérer les informations des enseignants.</p>
+                    <button type="button" onclick="ouvrirSection('enseignants')">
+                        Gérer les enseignants
+                    </button>
+                </article>
+
+                <!-- Carte des classes -->
+                <article class="carte">
+                    <h3>Classes</h3>
+                    <p>Organiser les classes scolaires.</p>
+                    <button type="button" onclick="ouvrirSection('classes')">
+    Gérer les classes
+</button>
+                </article>
+            </section>
+        </section>
+
+        <!-- GESTION DES ÉLÈVES -->
+        <section id="eleves" hidden>
+            <h2>Gestion des élèves</h2>
+
+            <button type="button" onclick="retourAccueil()">
+                Retour à l'accueil
+            </button>
+
+            <!-- Formulaire d'ajout d'un élève -->
+            <h3>Ajouter un élève</h3>
+
+            <form id="formEleve">
+                <label for="nom">Nom :</label>
+                <input type="text" id="nom" required>
+
+                <label for="prenom">Prénom :</label>
+                <input type="text" id="prenom" required>
+
+                <label for="dateNaissance">Date de naissance :</label>
+                <input type="date" id="dateNaissance" required>
+
+                 <label for="classeEleve">Classe :</label>
+<select id="classeEleve" name="classe_id" required>
+    <option value="">Choisir une classe</option>
+</select>
+                <button type="submit">Ajouter l'élève</button>
+            </form>
+
+            <p id="messageEleve" role="status"></p>
+
+            <!-- Liste et recherche des élèves -->
+            <h3>Liste des élèves</h3>
+
+            <div class="recherche-eleves" style="margin: 15px 0;">
+                <label for="rechercheEleve">
+                    Rechercher un élève :
+                </label>
+
+                <input
+                    type="search"
+                    id="rechercheEleve"
+                    placeholder="Saisir un nom ou un prénom..."
+                    autocomplete="off"
+                    style="padding: 8px; margin: 5px;"
+                >
+
+                <button type="button" id="btnReinitialiserRecherche">
+                    Réinitialiser
+                </button>
+            </div>
+
+            <!-- Tableau des élèves : conservé -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Date de naissance</th>
+                            <th>Classe</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listeEleves"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- GESTION DES ENSEIGNANTS -->
+        <section id="enseignants" hidden>
+            <h2>Gestion des enseignants</h2>
+
+            <button type="button" onclick="retourAccueil()">
+                Retour à l'accueil
+            </button>
+
+            <!-- Formulaire d'ajout d'un enseignant -->
+           
+<!-- Formulaire d'ajout d'un enseignant -->
+<h3>Ajouter un enseignant</h3>
+
+<form id="formEnseignant">
+    <label for="nomEnseignant">Nom :</label>
+    <input type="text" id="nomEnseignant" required>
+
+    <label for="prenomEnseignant">Prénom :</label>
+    <input type="text" id="prenomEnseignant" required>
+
+    <label for="emailEnseignant">E-mail :</label>
+    <input type="email" id="emailEnseignant">
+
+    <label for="telephoneEnseignant">Téléphone :</label>
+    <input type="tel" id="telephoneEnseignant">
+
+    <label for="specialiteEnseignant">Spécialité :</label>
+    <input type="text" id="specialiteEnseignant"
+           placeholder="Ex. : Mathématiques">
+
+    <!-- Nouveau champ : Classe -->
+    <label for="classeEnseignant">Classe :</label>
+    <select id="classeEnseignant" name="classe_id" required>
+        <option value="">Choisir une classe</option>
+    </select>
+
+    <button type="submit">Ajouter l'enseignant</button>
+</form>
+
+<p id="messageEnseignant" role="status"></p>
+```
+
+            <!-- Liste des enseignants -->
+<h3>Liste des enseignants</h3>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>E-mail</th>
+                <th>Téléphone</th>
+                <th>Spécialité</th>
+                <th>Classe</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="listeEnseignants"></tbody>
+    </table>
+</div>
+        </section>
+
+        <!-- GESTION DES CLASSES -->
+        <section id="classes" hidden>
+            <h2>Gestion des classes</h2>
+
+            <button type="button" onclick="retourAccueil()">
+                Retour à l'accueil
+            </button>
+
+            <h3>Ajouter une classe</h3>
+
+            <form id="formClasse">
+                <label for="nomClasse">Nom de la classe :</label>
+                <input type="text" id="nomClasse" required>
+
+                <label for="niveauClasse">Niveau :</label>
+                <select id="niveauClasse" required>
+                    <option value="">-- Choisir un niveau --</option>
+                    <option value="Primaire">Primaire</option>
+                    <option value="Collège">Collège</option>
+                    <option value="SECONDAIRE">Secondaire</option>
+                    <option value="Lycée">Lycée</option>
+                </select>
+
+                <label for="anneeScolaireClasse">Année scolaire :</label>
+                <input
+                    type="text"
+                    id="anneeScolaireClasse"
+                    placeholder="Ex. : 2026-2027"
+                    pattern="[0-9]{4}-[0-9]{4}"
+                    required
+                >
+
+                <button type="submit">Ajouter la classe</button>
+            </form>
+
+            <p id="messageClasse" role="status"></p>
+
+            <h3>Liste des classes</h3>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Niveau</th>
+                            <th>Année scolaire</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listeClasses"></tbody>
+                </table>
+            </div>
+        </section>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
