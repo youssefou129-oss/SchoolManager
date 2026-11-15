@@ -21,13 +21,14 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 // Connexion à MySQL
 const db = mysql.createPool({
-    host: process.env.MYSQLHOST || 'localhost',
+    host: process.env.MYSQLHOST,
     port: Number(process.env.MYSQLPORT || 3306),
-    user: process.env.MYSQLUSER || 'root',
-    password: process.env.MYSQLPASSWORD || '',
-    database: process.env.MYSQLDATABASE || 'gestion_scolaire',
+    user: process.env.MYSQLUSER,
+    password: process.env.MYSQLPASSWORD,
+    database: process.env.MYSQLDATABASE,
     waitForConnections: true,
-    connectionLimit: 10
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 app.use(express.json());
@@ -680,7 +681,12 @@ app.get('/api/statistiques', async (req, res) => {
         });
 
     } catch (error) {
-    console.error('Impossible de se connecter à MySQL :', error);
+  console.error('Impossible de se connecter à MySQL :', {
+    message: error.message,
+    code: error.code,
+    errno: error.errno,
+    sqlState: error.sqlState
+});
     process.exit(1);
 }
 });
