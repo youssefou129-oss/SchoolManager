@@ -680,16 +680,15 @@ app.get('/api/statistiques', async (req, res) => {
             totalClasses: classes[0].total
         });
 
-    } catch (error) {
-  console.error('Impossible de se connecter à MySQL :', {
-    message: error.message,
-    code: error.code,
-    errno: error.errno,
-    sqlState: error.sqlState
-});
-    process.exit(1);
+   } catch (error) {
+    console.error('ERREUR MYSQL DETAILLEE :', error.message);
+    console.error('CODE MYSQL :', error.code);
+    console.error('STACK MYSQL :', error.stack);
 }
 });
+    process.exit(1);
+
+
 
 
 demarrerServeur();
